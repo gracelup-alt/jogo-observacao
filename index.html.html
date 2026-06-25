@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo Visual: Evidência ou Inferência?</title>
+  <style>
+    :root{
+      --bg1:#fff3d6; --bg2:#ffe1ec; --bg3:#dff7ff;
+      --primary:#ff7a00; --secondary:#7c3aed; --green:#16a34a; --red:#dc2626;
+      --ink:#2b1b3f; --card:#ffffff; --muted:#6b5f7a;
+      --shadow: 0 16px 45px rgba(42, 20, 80, .18);
+      --radius: 26px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;}
+    body{
+      margin:0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #fff 0 8%, transparent 9%),
+        radial-gradient(circle at 90% 20%, #fff 0 6%, transparent 7%),
+        linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+      min-height:100vh;
+    }
+    header{
+      min-height:100vh; display:grid; place-items:center; padding:28px;
+      text-align:center; position:relative; overflow:hidden;
+    }
+    .blob{position:absolute; border-radius:999px; filter:blur(2px); opacity:.58; animation:float 7s ease-in-out infinite;}
+    .b1{width:160px;height:160px;background:#ffb703;top:8%;left:8%}.b2{width:210px;height:210px;background:#80ed99;bottom:8%;right:5%;animation-delay:1s}.b3{width:140px;height:140px;background:#c77dff;bottom:20%;left:12%;animation-delay:2s}
+    @keyframes float{50%{transform:translateY(-18px) scale(1.04)}}
+    .hero{max-width:920px; background:rgba(255,255,255,.78); backdrop-filter: blur(10px); border:2px solid rgba(255,255,255,.9); border-radius:34px; padding:34px 26px; box-shadow:var(--shadow); position:relative; z-index:2;}
+    h1{font-size:clamp(2rem,6vw,4.5rem);line-height:1;margin:0 0 16px;font-weight:900;}
+    .subtitle{font-size:clamp(1.05rem,2.5vw,1.35rem); color:var(--muted); max-width:720px; margin:0 auto 24px;}
+    .mascot{font-size:76px; display:block; margin-bottom:8px;}
+    button, .start{
+      border:0; border-radius:999px; padding:15px 22px; font-weight:800; font-size:1rem; cursor:pointer;
+      background:linear-gradient(135deg,var(--primary),#ff4d6d); color:white; box-shadow:0 9px 22px rgba(255,122,0,.28);
+      transition:.2s transform, .2s filter;
+    }
+    button:hover,.start:hover{transform:translateY(-2px);filter:saturate(1.1)}
+    main{padding:20px 16px 50px;}
+    .progress-wrap{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.75);backdrop-filter:blur(10px);border-radius:0 0 22px 22px;padding:12px;margin:0 auto 20px;max-width:920px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+    .progress-label{font-weight:800;font-size:.9rem;margin-bottom:8px;display:flex;justify-content:space-between}.scoreboard{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:10px}.score-pill{flex:1;min-width:120px;text-align:center;background:#fff;border-radius:999px;padding:9px 12px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.08)}.score-pill.hit{color:#15803d}.score-pill.miss{color:#b91c1c}.score-pill.total{color:#5b21b6}.bar{height:13px;background:#eadff8;border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#00b4d8,#80ed99,#ffbe0b);transition:.5s}
+    section.card{
+      min-height:96vh; max-width:920px; margin:0 auto 26px; display:flex; align-items:center; justify-content:center;
+      scroll-margin-top:78px;
+    }
+    .locked{filter:grayscale(.8); opacity:.4; pointer-events:none;}
+    .panel{width:100%; background:var(--card); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); border:3px solid rgba(255,255,255,.9); position:relative; overflow:hidden;}
+    .panel:before{content:""; position:absolute; inset:0 0 auto 0; height:10px; background:linear-gradient(90deg,#ff006e,#fb8500,#ffbe0b,#06d6a0,#3a86ff,#8338ec)}
+    .tag{display:inline-flex;align-items:center;gap:8px;background:#f5edff;color:#5b21b6;border-radius:999px;padding:8px 12px;font-weight:800;font-size:.87rem;margin:8px 0 14px}.num{background:var(--secondary);color:white;border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center}.scene{font-size:clamp(2.7rem,10vw,5.8rem);text-align:center;margin:10px 0}.question{font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;font-weight:900;margin:10px 0 16px;text-align:center}.hint{background:#fff7ed;border:2px dashed #fb923c;border-radius:18px;padding:12px 14px;color:#7c2d12;margin:10px 0 18px;font-weight:650}.options{display:grid;gap:12px}.opt{width:100%;text-align:left;background:#f8fafc;color:var(--ink);border:2px solid #e9d5ff;border-radius:18px;padding:15px 16px;box-shadow:none;font-weight:750}.opt:hover{background:#f3e8ff}.opt.correct{background:#dcfce7;border-color:#22c55e;color:#14532d}.opt.wrong{background:#fee2e2;border-color:#ef4444;color:#7f1d1d}.feedback{min-height:70px;margin-top:15px;border-radius:18px;padding:14px 16px;display:none;font-weight:750}.feedback.ok{display:block;background:#dcfce7;color:#14532d}.feedback.no{display:block;background:#fee2e2;color:#7f1d1d}.next{display:none;margin-top:12px;width:100%;background:linear-gradient(135deg,#16a34a,#06b6d4)}.next.show{display:block}.mini{font-size:.94rem;color:var(--muted);text-align:center;margin-top:10px}.finish{min-height:80vh}.badge{font-size:88px;text-align:center}.summary{font-size:1.1rem;line-height:1.5;background:#f7fee7;border:2px solid #bef264;border-radius:20px;padding:18px;margin-top:14px}.final-score{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.final-box{border-radius:22px;padding:18px;text-align:center;background:#fff;box-shadow:0 8px 18px rgba(0,0,0,.08);font-weight:900}.final-box strong{display:block;font-size:3rem;line-height:1}.final-box.ok strong{color:#15803d}.final-box.no strong{color:#b91c1c}.restart{background:linear-gradient(135deg,#7c3aed,#3b82f6);margin-top:16px;width:100%}
+    @media (min-width:700px){.options{grid-template-columns:1fr 1fr}.panel{padding:32px}.restart,.next{width:auto;min-width:240px;display:none}.next.show{display:inline-block}.actions{text-align:center}}
+  </style>
+</head>
+<body>
+  <header id="inicio">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="hero">
+      <span class="mascot">👀🧒🏽🌈</span>
+      <h1>Evidência ou Inferência?</h1>
+      <p class="subtitle">Um jogo de observação pedagógica para professoras da Educação Infantil. Leia a cena, escolha a melhor resposta e avance somente quando acertar.</p>
+      <a class="start" href="#q1">Começar o jogo</a>
+      <p class="mini">Dica: evidência é o que eu vejo/escuto. Inferência é a interpretação que faço a partir do que observei.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Progresso</span><span id="score">0/8</span></div>
+      <div class="scoreboard" aria-label="Placar do jogo">
+        <div class="score-pill hit">✅ Acertos: <span id="hits">0</span></div>
+        <div class="score-pill miss">❌ Erros: <span id="misses">0</span></div>
+        <div class="score-pill total">🎯 Respondidas: <span id="answeredCount">0</span>/8</div>
+      </div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+    </div>
+    <div id="cards"></div>
+  </main>
+
+<script>
+const questions = [
+  {icon:'🚶🏽‍♂️🌳', title:'Tim Tim caminha, para e observa uma folha no chão por alguns segundos.', ask:'Qual registro é uma EVIDÊNCIA observável?', options:['Tim Tim é muito curioso e gosta de natureza.','Tim Tim parou diante de uma folha e permaneceu olhando para ela por alguns segundos.','Tim Tim provavelmente quer estudar plantas.','Tim Tim tem ótima atenção sustentada.'], correct:1, explain:'A evidência descreve exatamente o que foi visto, sem concluir ainda o que a criança pensa ou sente.'},
+  {icon:'👋🏽😊', title:'Ao encontrar uma pessoa conhecida, a criança sorri e acena com a mão.', ask:'Qual alternativa apresenta uma INFERÊNCIA pedagógica possível?', options:['A criança sorriu e acenou com a mão.','A criança levantou a mão direita.','A criança pode estar demonstrando reconhecimento e intenção de interação social.','A pessoa estava no caminho.'], correct:2, explain:'A inferência interpreta o significado da ação, mas precisa estar apoiada na evidência observada.'},
+  {icon:'🧱🧠', title:'Uma criança tenta encaixar uma peça, não consegue, gira a peça e tenta novamente.', ask:'Que domínio do formulário aparece com mais força nessa cena?', options:['Funções executivas e resolução de problemas.','Engajamento familiar.','Rotina de sono.','Alimentação.'], correct:0, explain:'Persistir, ajustar estratégia e tentar novamente indicam planejamento, flexibilidade cognitiva e resolução de problemas.'},
+  {icon:'🗣️👀', title:'A criança aponta para um cachorro, olha para a professora e vocaliza “au-au”.', ask:'Qual registro separa melhor fato e interpretação?', options:['Fato: a criança ama animais. Interpretação: falou au-au.','Fato: apontou, olhou para a professora e vocalizou “au-au”. Interpretação: pode estar compartilhando uma descoberta.','Fato: ela sabe falar muito bem. Interpretação: viu um cachorro.','Fato: ela queria brincar. Interpretação: ela apontou.'], correct:1, explain:'O fato descreve ações concretas; a interpretação sugere uma hipótese sobre comunicação e compartilhamento de atenção.'},
+  {icon:'🧗🏽‍♀️⚖️', title:'No parque, a criança sobe um pequeno degrau, equilibra-se e desce sem ajuda.', ask:'Qual evidência se relaciona ao desenvolvimento motor?', options:['A criança é independente em tudo.','A criança subiu, equilibrou-se e desceu um pequeno degrau sem ajuda.','A criança será uma atleta.','A criança não precisa mais de acompanhamento adulto.'], correct:1, explain:'A resposta descreve movimentos corporais observáveis e evita generalizações.'},
+  {icon:'🤝🏽🧸', title:'Duas crianças querem o mesmo brinquedo. Uma delas entrega outro brinquedo ao colega e pega o desejado.', ask:'Qual inferência é mais adequada?', options:['A criança é manipuladora.','A criança não sabe dividir.','A criança pode estar buscando uma estratégia de negociação na interação com o colega.','A criança sempre resolve conflitos sozinha.'], correct:2, explain:'É uma hipótese pedagógica cuidadosa, baseada na ação observada, sem rotular a criança.'},
+  {icon:'🌦️🔍', title:'Durante um passeio, a criança muda o trajeto para olhar uma poça d’água.', ask:'Que pergunta o professor pode fazer para ampliar a observação?', options:['Por que você está atrasando o grupo?','O que chamou sua atenção nessa poça?','Você sabe que vai se sujar?','Você sempre faz isso?'], correct:1, explain:'A pergunta amplia a escuta e ajuda a compreender o interesse da criança sem interromper sua investigação.'},
+  {icon:'📝✨', title:'Depois de observar, a professora vai preencher o formulário da criança.', ask:'Qual atitude fortalece uma documentação pedagógica de qualidade?', options:['Registrar apenas quando a criança apresenta dificuldade.','Escrever julgamentos rápidos para economizar tempo.','Reunir evidências de diferentes momentos e contextos antes de concluir.','Preencher tudo com base em uma única cena.'], correct:2, explain:'Uma boa observação considera recorrência, contexto e múltiplas evidências ao longo do tempo.'}
+];
+let unlocked = 0;
+let hits = 0;
+let misses = 0;
+let answeredStatus = Array(questions.length).fill(false);
+const cards = document.getElementById('cards');
+function render(){
+  cards.innerHTML = '';
+  questions.forEach((q,i)=>{
+    const sec = document.createElement('section'); sec.className = 'card' + (i>unlocked?' locked':''); sec.id='q'+(i+1);
+    sec.innerHTML = `<div class="panel"><div class="tag"><span class="num">${i+1}</span> Desafio de observação</div><div class="scene">${q.icon}</div><div class="hint"><strong>Cena:</strong> ${q.title}</div><div class="question">${q.ask}</div><div class="options">${q.options.map((op,j)=>`<button class="opt" onclick="answer(${i},${j},this)">${op}</button>`).join('')}</div><div class="feedback" id="fb${i}"></div><div class="actions"><button class="next" id="next${i}" onclick="goNext(${i})">${i===questions.length-1?'Ver fechamento':'Avançar para o próximo cartão'} ➜</button></div></div>`;
+    cards.appendChild(sec);
+  });
+  const finish = document.createElement('section'); finish.className = 'card finish' + (unlocked<questions.length?' locked':''); finish.id='fim';
+  finish.innerHTML = `<div class="panel"><div class="badge">🎉</div><h1 style="font-size:clamp(2rem,5vw,3.4rem);text-align:center">Placar final</h1><div class="final-score"><div class="final-box ok"><strong id="finalHits">0</strong>✅ Acertos</div><div class="final-box no"><strong id="finalMisses">0</strong>❌ Erros</div></div><div class="summary"><strong>Síntese formativa:</strong><br>Observar é descrever o que a criança faz, fala, expressa e explora. Interpretar é levantar hipóteses pedagógicas a partir dessas evidências. Para conhecer uma criança de modo respeitoso, precisamos observar em diferentes momentos, registrar fatos concretos e só depois relacioná-los aos domínios do desenvolvimento.</div><div class="actions"><button class="restart" onclick="restart()">Jogar novamente</button></div></div>`;
+  cards.appendChild(finish);
+  updateProgress();
+}
+function answer(i,j,btn){
+  if(i>unlocked || answeredStatus[i]) return;
+  const q=questions[i]; const panel=btn.closest('.panel'); const opts=panel.querySelectorAll('.opt'); const fb=document.getElementById('fb'+i);
+  opts.forEach(o=>o.disabled=true);
+  answeredStatus[i] = true;
+  if(j===q.correct){
+    hits++;
+    btn.classList.add('correct'); fb.className='feedback ok'; fb.innerHTML='✅ <strong>Acertou!</strong> '+q.explain;
+    if(unlocked===i) unlocked++;
+    document.getElementById('next'+i).classList.add('show');
+    updateProgress();
+  } else {
+    misses++;
+    btn.classList.add('wrong'); opts[q.correct].classList.add('correct'); fb.className='feedback no'; fb.innerHTML='💡 <strong>Quase!</strong> Observe a alternativa destacada. '+q.explain;
+    document.getElementById('next'+i).classList.add('show');
+    if(unlocked===i) unlocked++;
+    updateProgress();
+  }
+}
+function updateProgress(){
+  const answeredTotal = answeredStatus.filter(Boolean).length;
+  document.getElementById('score').textContent = Math.min(unlocked,questions.length)+'/'+questions.length;
+  document.getElementById('hits').textContent = hits;
+  document.getElementById('misses').textContent = misses;
+  document.getElementById('answeredCount').textContent = answeredTotal;
+  document.getElementById('fill').style.width = (Math.min(unlocked,questions.length)/questions.length*100)+'%';
+  document.querySelectorAll('.card').forEach((c,idx)=>{ if(idx<=unlocked) c.classList.remove('locked'); });
+  if(document.getElementById('finalHits')){
+    document.getElementById('finalHits').textContent = hits;
+    document.getElementById('finalMisses').textContent = misses;
+  }
+}
+function goNext(i){
+  const target = i===questions.length-1 ? 'fim' : 'q'+(i+2);
+  updateProgress();
+  document.getElementById(target).scrollIntoView({behavior:'smooth'});
+}
+function restart(){ unlocked=0; hits=0; misses=0; answeredStatus = Array(questions.length).fill(false); render(); document.getElementById('inicio').scrollIntoView({behavior:'smooth'}); }
+render();
+</script>
+</body>
+</html>
